@@ -50,6 +50,12 @@ node --env-file=.env tools/export-task.mjs VK-<n>   # Vikunja task -> docs/tasks
 dotnet test --filter "FullyQualifiedName~<Name>"    # one test while iterating
 ```
 
+## Branches
+
+- `master`: released state. `integration`: where finished tasks meet; it starts from `master`.
+- Work branches start from `integration`: `feature/<year>/VK<n>-<slug>` or `bugfix/<year>/VK<n>-<slug>` (e.g. `feature/2026/VK1-infrastructure`).
+- Branches reach `integration` and `master` only through the architect (merge or pull request); the agent prepares and verifies, never merges.
+
 ## Layout
 
 ```

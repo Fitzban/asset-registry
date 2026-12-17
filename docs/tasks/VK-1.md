@@ -111,6 +111,10 @@ exported VK-1 -> docs/tasks/VK-1.md (0 comments, 0 commits)
   - `.env.example`, `README.md`: document the port overrides; README names Vikunja 2.x.
   - `tests/Directory.Build.props` (new): imports the root props and suppresses CA1707 for test projects only.
   - `tools/export-task.mjs`: lists tasks through `GET /tasks` with `per_page=50`; silences git's stderr when there is no `origin` remote.
+- On branch `feature/2026/VK1-infrastructure`, at the architect's request (2026-12-17):
+  - `.claude/skills/task-to-plan/` (with `references/plan-format.md`), `.claude/skills/bugfix/`, `.claude/skills/pr-review/`, `.claude/skills/merge-to-integration/`: the planning, bugfix, review and integration-merge workflows, written for this repository's rules (the agent never merges, commits or pushes).
+  - `CLAUDE.md`: lists the skills. `AGENTS.md`: new *Branches* section.
+  - The review skill is named `pr-review` so it does not shadow Claude Code's built-in `/code-review`.
 
 ## Deviations from plan
 
