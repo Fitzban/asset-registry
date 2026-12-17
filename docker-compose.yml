@@ -1,0 +1,66 @@
+# Infrastructure only. The API and the Worker get their services in a task of their own (see docs/backlog-proposal.md).
+# Host ports default to each product's standard port. On a machine where another stack already
+# uses them, override the *_PORT variables in .env (see .env.example); container ports never change.
+services:
+  mongo:
+    image: mongo:8
+    ports: ["${MONGO_PORT:-27017}:27017"]
+    volumes: [mongo-data:/data/db]
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports: ["${RABBITMQ_PORT:-5672}:5672", "${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"]
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    volumes: [rabbitmq-data:/var/lib/rabbitmq]
+
+  seq:
+    image: datalust/seq:latest
+    ports: ["${SEQ_PORT:-5341}:80"]
+    environment:
+      ACCEPT_EULA: "Y"
+      SEQ_FIRSTRUN_NOAUTHENTICATION: "true"   # local development only
+    volumes: [seq-data:/data]
+
+  # S3-compatible object storage (ADR-0003). S3 API on :9000, web console on :9001.
+  rustfs:
+    image: rustfs/rustfs:latest
+    command: /data
+    ports: ["${RUSTFS_PORT:-9000}:9000", "${RUSTFS_CONSOLE_PORT:-9001}:9001"]
+    environment:
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:?set RUSTFS_ACCESS_KEY in .env}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:?set RUSTFS_SECRET_KEY in .env}
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+      RUSTFS_CONSOLE_ENABLE: "true"
+    volumes: [rustfs-data:/data]
+
+  # Task tracker. Configured entirely from environment variables (no config.yml needed),
+  # data in named volumes, restarted automatically whenever Docker starts.
+  vikunja:
+    image: vikunja/vikunja:latest
+    ports: ["3456:3456"]
+    environment:
+      VIKUNJA_SERVICE_PUBLICURL: http://localhost:3456/
+      VIKUNJA_SERVICE_SECRET: ${VIKUNJA_SECRET:?set VIKUNJA_SECRET in .env}
+      VIKUNJA_DATABASE_TYPE: sqlite
+      VIKUNJA_DATABASE_PATH: /db/vikunja.db
+      # Registration is off: create users with
+      #   docker compose exec vikunja /app/vikunja/vikunja user create -u <username> -e <email>
+      VIKUNJA_SERVICE_ENABLEREGISTRATION: "false"
+    # Vikunja runs as UID 1000; fresh named volumes are owned by root. Running as root
+    # avoids "permission denied" on the volumes. Local development only.
+    user: "0:0"
+    volumes:
+      - vikunja-db:/db
+      - vikunja-files:/app/vikunja/files
+    restart: unless-stopped
+
+volumes:
+  vikunja-db:
+  vikunja-files:
+  mongo-data:
+  rabbitmq-data:
+  seq-data:
+  rustfs-data:

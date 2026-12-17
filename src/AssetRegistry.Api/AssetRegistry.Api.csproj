@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="..\AssetRegistry.Domain\AssetRegistry.Domain.csproj" />
+  </ItemGroup>
+</Project>

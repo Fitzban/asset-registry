@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AssetRegistry.Domain/AssetRegistry.Domain.csproj" />
+    <Project Path="src/AssetRegistry.Api/AssetRegistry.Api.csproj" />
+    <Project Path="src/AssetRegistry.Worker/AssetRegistry.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AssetRegistry.Domain.Tests/AssetRegistry.Domain.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,47 @@
+# Server-side check that every commit and every pull request is tied to a Vikunja task.
+# The local .githooks/commit-msg can be skipped (--no-verify, hook not enabled); this cannot,
+# once "task-link" is a required status check in the rulesets protecting master and integration.
+
+name: task-link
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  push:
+    branches: [master, integration]
+
+jobs:
+  task-link:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Pull request title starts with a task ID
+        if: github.event_name == 'pull_request'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if ! printf '%s' "$TITLE" | grep -Eq '^VK-[0-9]+: .+'; then
+            echo "::error::PR title must look like 'VK-<n>: <summary>' (got: $TITLE)"
+            exit 1
+          fi
+
+      - name: Every commit message starts with a task ID
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+            range="$HEAD"
+          else
+            range="$BASE..$HEAD"
+          fi
+          bad=$(git log --format='%h %s' "$range" | grep -Ev '^[0-9a-f]+ (VK-[0-9]+: .+|Merge .+|Revert .+)$' || true)
+          if [ -n "$bad" ]; then
+            echo "::error::Commits without a task ID:"
+            echo "$bad"
+            exit 1
+          fi
+          echo "All commits in $range are linked to a task."

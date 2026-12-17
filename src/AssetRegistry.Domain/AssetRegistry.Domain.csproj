@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- No package or project references: the Domain depends on nothing but the BCL (docs/agentic-patterns.md, rule 8). -->
+</Project>
