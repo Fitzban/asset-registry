@@ -128,7 +128,7 @@ exported VK-1 -> docs/tasks/VK-1.md (0 comments, 0 commits)
 
 ## Open questions
 
-- Vikunja MCP server for Claude Code: which server, and its entry in `.mcp.json` or the user-level configuration.
+- Vikunja MCP server: answered 2026-12-17. `@aimbitgmbh/vikunja-mcp@1.1.0` in `.mcp.json` (targets the Vikunja 2.6+ API; the other npm packages found were older or aimed at v1). Verified 2026-12-17 over stdio: the server reports `vikunja-mcp 1.1.0 (Vikunja API v2)`, lists 52 tools, and `projects_list` returns the "Asset Registry" project. It needs `VIKUNJA_URL` and `VIKUNJA_TOKEN` in the shell environment. Open: the tool set includes deletes (`tasks_delete`, `projects_delete`, `labels_delete`, …); decide whether to deny them in `.claude/settings.json`.
 - Pin the `rustfs/rustfs` and `vikunja/vikunja` image tags now that the stack is verified (running: Vikunja v2.7.1).
 
 ## Remaining before close

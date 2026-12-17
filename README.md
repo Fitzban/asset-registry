@@ -40,7 +40,7 @@ If another stack on your machine already uses the standard ports (27017, 5672, 1
 
 ## Vikunja MCP
 
-Add your Vikunja MCP server to `.mcp.json` (or your user-level Claude Code configuration), with `VIKUNJA_URL` and `VIKUNJA_TOKEN` from `.env`.
+`.mcp.json` runs [`@aimbitgmbh/vikunja-mcp`](https://github.com/aimbitgmbh/vikunja-mcp) (pinned version, Vikunja 2.6+ API). Claude Code expands `${VIKUNJA_URL}` and `${VIKUNJA_TOKEN}` from the environment of the shell that starts it, not from `.env`: set them as environment variables first (the same holds for `${MONGODB_URI}`). The token needs, at least, read and update on tasks, read and create on task comments, and read on projects.
 
 ## Provenance
 

@@ -7,6 +7,15 @@
       "env": {
         "MDB_MCP_CONNECTION_STRING": "${MONGODB_URI}"
       }
+    },
+    "vikunja": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@aimbitgmbh/vikunja-mcp@1.1.0"],
+      "env": {
+        "VIKUNJA_URL": "${VIKUNJA_URL}",
+        "VIKUNJA_API_TOKEN": "${VIKUNJA_TOKEN}"
+      }
     }
   }
 }
