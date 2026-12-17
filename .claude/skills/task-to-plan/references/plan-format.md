@@ -5,7 +5,8 @@ The section goes into `docs/tasks/VK-<n>.md`, below the export markers, right af
 ```markdown
 ## Implementation plan
 
-Status: READY | BLOCKED (Q1 blocks steps 3-4) | IN PROGRESS | DONE
+Status: DRAFT (revision <n>) | BLOCKED (Q1 blocks steps 3-4) | READY FOR APPROVAL | IN PROGRESS | DONE
+Approval: the `plan-approved` label in Vikunja, set by the architect only (see the export block above)
 Analyzed: <date>, branch <name> at <short hash>
 Branch for the work: feature/<year>/VK<n>-<slug> (or bugfix/...) from integration
 

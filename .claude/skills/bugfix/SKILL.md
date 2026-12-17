@@ -11,7 +11,7 @@ A bug is fixed when a test that failed because of it now passes, and `verify` is
 
 Collect, asking only for what is missing:
 
-- **Task.** `VK-<n>` of the bug. No task yet → draft it in English for the architect: title, *Observed*, *Expected*, *Steps to reproduce*, acceptance criteria (AC1: the reproduction no longer fails; AC2: no regression in `./verify.ps1`). The architect creates it in Vikunja and sets `approved`. Without `approved` you may reproduce (steps 3–4) but not fix: say so.
+- **Task.** `VK-<n>` of the bug. No task yet → draft it in English for the architect: title, *Observed*, *Expected*, *Steps to reproduce*, acceptance criteria (AC1: the reproduction no longer fails; AC2: no regression in `./verify.ps1`). Create it in Vikunja (workflow step 2); the architect sets `approved`. A bugfix follows the same workflow as any task (`AGENTS.md`): locate the bug while planning (step 3 below feeds the plan), and write the reproducing test and the fix only once the architect has set `plan-approved` — the `guard-approval` hook blocks edits under `src/` and `tests/` before that. For a small bug the plan can be a few lines.
 - **Base and target.** Default `integration` for both. A fix needed on `master` is the architect's call.
 
 ## 2. Load and branch

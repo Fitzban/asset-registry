@@ -33,7 +33,22 @@
       "PowerShell(git tag *)",
       "PowerShell(git reset *)",
       "PowerShell(git stash *)",
-      "Read(./.env)"
+      "Read(./.env)",
+      "mcp__vikunja__tasks_complete",
+      "mcp__vikunja__tasks_delete",
+      "mcp__vikunja__tasks_bulk_update",
+      "mcp__vikunja__task_labels_add",
+      "mcp__vikunja__task_labels_remove",
+      "mcp__vikunja__task_labels_replace",
+      "mcp__vikunja__labels_create",
+      "mcp__vikunja__labels_update",
+      "mcp__vikunja__labels_delete",
+      "mcp__vikunja__task_comments_delete",
+      "mcp__vikunja__projects_create",
+      "mcp__vikunja__projects_update",
+      "mcp__vikunja__projects_archive",
+      "mcp__vikunja__projects_delete",
+      "mcp__vikunja__projects_duplicate"
     ]
   },
   "hooks": {
@@ -44,6 +59,24 @@
           {
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-shell.mjs\""
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__vikunja__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-vikunja.mjs\""
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-approval.mjs\""
           }
         ]
       }

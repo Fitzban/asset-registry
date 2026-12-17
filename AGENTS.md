@@ -13,17 +13,24 @@ The code is the vehicle. The point is the **workflow**: a human architect plans,
 
 | Who | Does | Never does |
 |---|---|---|
-| **Architect (human)** | Writes the plan and acceptance criteria in Vikunja, approves it (label `approved`), accepts ADRs, reviews, commits, pushes, closes tasks | — |
-| **Agent** | Exports the task, writes failing tests from the acceptance criteria, implements, runs `verify`, records the evidence, re-exports at close | Commits, pushes, merges, tags, writes to a database, changes an accepted ADR, starts a task without the `approved` label, edits the exported block of a task file |
+| **Architect (human)** | Brings ideas, approves tasks (label `approved`) and plans (label `plan-approved`), accepts ADRs, reviews code, commits, pushes, merges, closes tasks | — |
+| **Agent** | Discusses ideas, writes tasks, keeps the execution order, writes and revises plans, executes approved plans test-first, records the evidence | Commits, pushes, merges, tags, sets labels, closes or deletes tasks, writes to a database, changes an accepted ADR, edits the exported block of a task file, writes code without both approvals |
 
-## The task cycle (every change)
+## Workflow (every change)
 
-1. **Load.** Read `VK-<n>` in Vikunja. No `approved` label → stop and say so. Run `node --env-file=.env tools/export-task.mjs VK-<n>` to create or refresh `docs/tasks/VK-<n>.md`. Without Vikunja on this machine, work from the exported file.
-2. **Red.** Write the tests for each acceptance criterion. Run them. Paste the failing output into the task file under *Red evidence*.
-3. **Green.** Write the minimum code that makes them pass. Run `./verify.ps1` (or `./verify.sh`). Paste the summary under *Green evidence*.
-4. **Record.** Fill *Criteria → tests*, *Files changed*, *Deviations from plan*, *Open questions*; update the README of every module touched.
-5. **Hand over.** Stop. Give the architect the exact commit command, e.g. `git commit -m "VK-12: add maintenance sheet validation"`.
-6. **Close** (when the architect asks, after marking the task done in Vikunja): re-run the export so the file carries the final status, decisions and commit links; fill *Metrics*. Hand over `git commit -m "VK-<n>: close task record"`.
+| # | Step | Who | Enforced by |
+|---|---|---|---|
+| 1 | **Idea.** The architect describes an idea; we discuss it until goal and scope are clear. | Both | — |
+| 2 | **Task.** The agent creates `VK-<n>` in Vikunja, in English: goal, acceptance criteria, out of scope, dependencies. No labels. | Agent | Labels are denied to the agent (`settings.json`, `guard-vikunja`) |
+| 3 | **Approve the task.** The architect adds `approved`. | Architect | same |
+| 4 | **Order.** The agent revises the execution order of the approved, open tasks in `docs/tasks/queue.md` (dependencies first) and the architect confirms it. | Agent → Architect | — |
+| 5 | **Plan request.** The architect starts `task-to-plan VK-<n>`. | Architect | — |
+| 6 | **Plan loop.** The agent writes the plan into `docs/tasks/VK-<n>.md`; the architect reviews; the agent revises. Repeat until the architect adds `plan-approved` in Vikunja. | Both | Labels are denied to the agent |
+| 7 | **Execute.** The agent runs `task-cycle VK-<n>` on `feature\|bugfix/<year>/VK<n>-<slug>`: export, Red, Green, `verify`, record, hand over the commit command. | Agent | `guard-approval`: no edit under `src/` or `tests/` unless the branch's task has `approved` and `plan-approved` |
+| 8 | **Review and commit.** The architect reviews the code (optionally after `pr-review`) and, if approved, commits. | Architect | `settings.json` deny + `guard-shell` block git state changes |
+| 9 | **Close.** The architect closes the task in Vikunja; on request the agent re-exports the record and hands over `git commit -m "VK-<n>: close task record"`. | Architect | Closing and deleting tasks are denied to the agent |
+
+The agent never skips a step: no plan without an approved task, no code without an approved plan, no commit by the agent ever. When a step is blocked, say which approval is missing and stop.
 
 "Done" means the architect said so. "Verified" means `verify` was run and its output is quoted. If something was not run, write **not verified** in those words.
 

@@ -9,7 +9,9 @@ description: Turn a Vikunja task (VK-<n>) into a gap analysis and an implementat
 
 **Output:** a short gap analysis in chat, and an `## Implementation plan` section in `docs/tasks/VK-<n>.md`.
 
-**Analysis only.** The one file you write is `docs/tasks/VK-<n>.md`, below the export markers. No product code, no tests, no git state changes, no writes to Vikunja. The plan helps the architect write or refine the acceptance criteria and set `approved`; it does not need `approved` itself.
+**Analysis only.** The one file you write is `docs/tasks/VK-<n>.md`, below the export markers. No product code, no tests, no git state changes, no writes to Vikunja.
+
+**Place in the workflow** (`AGENTS.md`): steps 5–6. The task must already carry `approved`; if not, stop and say so. The plan is a loop: write it, the architect reviews, revise it (keep the *Execution log*, note each revision), until the architect adds `plan-approved` in Vikunja. You never set that label or write "approved" in the plan yourself; when the architect approves, re-export so the task file shows it.
 
 ## 1. Load the task
 

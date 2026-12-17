@@ -10,7 +10,9 @@ The architect owns the plan, the approval and the commit. You own the export, re
 ## 1. Load
 
 - Read `VK-<n>` from Vikunja (title, description, labels, comments).
-- No `approved` label → **stop** and say so. Do not write acceptance criteria yourself unless asked.
+- This is step 7 of the workflow (`AGENTS.md`). It needs both labels: `approved` (the task) and `plan-approved` (the plan in `docs/tasks/VK-<n>.md`). Either missing → **stop** and say which; no plan yet → offer `task-to-plan`. The `guard-approval` hook blocks edits under `src/` and `tests/` anyway.
+- Work on the task branch `feature|bugfix/<year>/VK<n>-<slug>` from `integration`; create it if it does not exist.
+- Follow the approved plan step by step; tick each step and add a line to its *Execution log*. A step that no longer fits the code → stop and ask, do not improvise.
 - Run `node --env-file=.env tools/export-task.mjs VK-<n>`. Quote its output line.
 - No Vikunja on this machine → read `docs/tasks/VK-<n>.md` instead; the exported block is the plan. Say that you worked from the export.
 - Read the README of every module the plan names, and any ADR it references.
