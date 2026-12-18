@@ -12,7 +12,7 @@ Everything below the markers is the record of the work, written in the repo.
 | Vikunja status | open |
 | Labels | approved |
 | Created | 2026-12-17 |
-| Last exported | 2026-12-17 15:21 UTC |
+| Last exported | 2026-12-18 09:29 UTC |
 
 ### Plan and acceptance criteria (from Vikunja)
 
@@ -37,9 +37,128 @@ _No comments._
 
 ### Commits
 
-_No commits yet._
+- 2026-12-17 [`302887fb`](https://github.com/Fitzban/asset-registry/commit/302887fb02eb92fb07ecd55e8867187bc54ae7e5) VK-1: add workflow skills and the Vikunja MCP server
+- 2026-12-17 [`5881b186`](https://github.com/Fitzban/asset-registry/commit/5881b1861c831a86b94fde297ffbe6de777da06a) VK-1: add planning, bugfix, review and integration-merge skills
+- 2026-12-17 [`f467a4cb`](https://github.com/Fitzban/asset-registry/commit/f467a4cb33d75c2d4bc7043fcc46e1ec789cce51) VK-1: add repository skeleton for agentic workflow
 
 <!-- vikunja-export:end -->
+
+## Implementation plan
+
+Status: DRAFT (revision 2)
+Approval: the `plan-approved` label in Vikunja, set by the architect only (see the export block above)
+Analyzed: 2026-12-18, branch feature/2026/VK1-infrastructure at 4ca86e2 (3 commits ahead of `origin`; working tree: `docs/tasks/queue.md` modified, this file re-exported)
+Branch for the work: feature/2026/VK1-infrastructure (exists; no new branch)
+Planned together with VK-4: this plan brings the branch to `integration` through the first pull request; VK-4 then makes the rulesets require the checks that this pull request ran first. Joint order: VK-1 steps 1-5, then VK-4 steps 1-7.
+
+### How to execute
+1. Read this section, then every file under *Read first*, before changing anything.
+2. BLOCKED → ask the architect the open questions before the blocked steps.
+3. Compare with the baseline (`git log 4ca86e2..HEAD`). If the branch moved, stop and say so instead of improvising.
+4. No product code in this task: every step is a record update by the agent or a git/GitHub action by the architect. The agent hands over each command and waits.
+5. Tick each step and add a line to the *Execution log*.
+6. Stay in scope: report anything else, do not fix it.
+
+### Requirements
+| ID | Requirement | Criterion | Source |
+|---|---|---|---|
+| R1 | The task-link workflow rejects, on GitHub, a change without a VK task ID | AC3 (GitHub half) | Description, architect, 2026-12-17 |
+| R2 | The skeleton is committed and reaches `integration` | Goal ("commit the repository skeleton that every later task builds on") | Description, architect, 2026-12-17 |
+| R3 | The record shows the evidence for every criterion and nothing left open | AC1-AC7 | `AGENTS.md` workflow step 9 |
+
+AC1, AC2, AC4, AC5, AC6 and AC7 already have evidence under *Criteria → tests* (2026-12-17); this plan does not redo them.
+
+### Out of scope
+- Rulesets on `master` and `integration` — VK-4 AC2; moved there from *Remaining before close* (see Decisions).
+- Merging `integration` into `master` — no task asks for a release yet.
+- Pinning the container image versions — moved to VK-15 (architect, 2026-12-18).
+
+### Read first
+- `AGENTS.md` — *Workflow* steps 7-9, *Branches*, hard rules on git.
+- `.github/workflows/task-link.yml` — the check under test: PR title `^VK-[0-9]+: .+`, every commit `VK-<n>: …`, `Merge …` or `Revert …`.
+- `.github/workflows/verify.yml` — runs `./verify.sh` on every push and pull request.
+- `docs/tasks/VK-4.md` — the second half of this work.
+
+### Constraints
+- The agent never commits, pushes, merges, rebases, tags, stashes or resets; read-only git only. The architect runs every git and GitHub state change; the agent hands over the command.
+- Every commit message and pull request title starts with `VK-<n>: `.
+- Branches reach `integration` and `master` only through the architect (merge or pull request).
+- English only in the repository.
+- Never edit the exported block between the `vikunja-export` markers; change the task in Vikunja and re-export.
+
+### Current behaviour
+- `origin` has `master`, `integration` and `feature/2026/VK1-infrastructure`, all at f467a4c. [run: `git for-each-ref`]
+- The local branch is 3 commits ahead: 5881b18 and 302887f (VK-1), 4ca86e2 (VK-3: hooks, labels, nine-step workflow). [run: `git log origin/feature/2026/VK1-infrastructure..HEAD`]
+- On 2026-12-17 the push of f467a4c ran `verify` and `task-link` green on `master` and `integration`, `verify` green on the feature branch. No pull request exists, so the pull-request path of `task-link` (title check, `base..head` range) has never run. [run: `gh run list`, `gh pr list`]
+- AC3 evidence today: local hook only (`.githooks/commit-msg`, 4 messages); the GitHub half is "not run yet". [code: *Criteria → tests* above]
+- The open question on the Vikunja MCP delete tools is answered by 4ca86e2: `.claude/settings.json` denies `tasks_delete`, `labels_delete`, `projects_delete`, `task_comments_delete` and the label tools. [code: `.claude/settings.json:37-51`]
+
+### Gap analysis
+| ID | Today | Missing / risk | Step |
+|---|---|---|---|
+| R1 | task-link green on push only | No pull-request run; no evidence that a bad title or commit fails on GitHub | 2, 3 |
+| R2 | 3 commits local only | Push and pull request to `integration`; 4ca86e2 belongs to VK-3 but travels on this branch | 2, 4 |
+| R3 | Record has two open items and two open questions | Rulesets item belongs to VK-4; MCP-delete question answered but not recorded; image-tag question moves to VK-15 | 1, 5 |
+
+### Decisions
+| Decision | Chosen | By | Why |
+|---|---|---|---|
+| Rulesets item | Moved from VK-1 *Remaining before close* to VK-4 (its AC2) | Agent, to confirm | No VK-1 criterion needs rulesets; VK-4 owns them |
+| Merge method for this pull request | Merge commit | Agent, to confirm (same as VK-4 Q1) | Keeps each `VK-<n>:` commit, which the export links to the task; `task-link` accepts `Merge …` |
+| Negative check for AC3 | Edit the pull request title to drop the task ID, watch `task-link` fail, restore it | Agent, to confirm | Exercises the GitHub check without a throw-away commit in the history |
+| The VK-3 commit 4ca86e2 on this branch | Kept; the pull request is titled for VK-1 and the VK-3 record will point to it | Architect, 2026-12-18 | `task-link` accepts any task ID; splitting would need a rebase |
+| Image versions (open question since 2026-12-17) | New task VK-15 "Pin the container image versions", created by the agent; VK-1 closes without it | Architect, 2026-12-18 | Separate concern from the skeleton |
+
+### Open questions
+None. Q1 and Q2 of revision 1 were answered by the architect on 2026-12-18 (see Decisions). The merge method follows VK-4 Q1.
+
+### Steps
+#### [ ] Step 1 — Update the record before the push (agent)
+- Covers: R3
+- Files: `docs/tasks/VK-1.md` (hand-written sections only)
+- Change: *Open questions*: mark the MCP-delete question answered by 4ca86e2 (`.claude/settings.json`); mark the image-tag question moved to VK-15. *Remaining before close*: remove the rulesets line (now VK-4); add "Pull request to `integration` with `verify` and `task-link` green" and "Architect closes VK-1 in Vikunja".
+- Check: `git diff docs/tasks/VK-1.md` touches nothing between the export markers except the re-export.
+- Hand over: `git add docs/tasks/VK-1.md docs/tasks/VK-4.md docs/tasks/queue.md` and `git commit -m "VK-1: plan the first pull request and record open items"`
+
+#### [ ] Step 2 — Push and open the first pull request (architect)
+- Covers: R1, R2
+- Commands: `git push -u origin feature/2026/VK1-infrastructure`, then `gh pr create --base integration --head feature/2026/VK1-infrastructure --title "VK-1: Repository skeleton" --body "Closes the VK-1 skeleton. Record: docs/tasks/VK-1.md"`
+- Check (agent, read-only): `gh pr checks <n>` → `verify` and `task-link` both pass; the `task-link` log names the range `<base>..<head>` (pull-request path).
+
+#### [ ] Step 3 — Prove the GitHub half of AC3 (architect edits, agent observes)
+- Covers: R1
+- Commands: `gh pr edit <n> --title "Repository skeleton"` → wait for the run → `gh pr edit <n> --title "VK-1: Repository skeleton"`
+- Check: the run on the bad title fails with `PR title must look like 'VK-<n>: <summary>'`; the run after the restore passes. The agent quotes both run IDs and the error line.
+
+#### [ ] Step 4 — Record the evidence and merge (agent, then architect)
+- Covers: R1, R2, R3
+- Files: `docs/tasks/VK-1.md` — *Criteria → tests* AC3: add the pull-request runs; *Green evidence*: `gh pr checks` output; *Execution log*.
+- Hand over: `git commit -am "VK-1: record pull request checks"` and `git push`; the checks run again and must pass. Then the architect merges with a merge commit: `gh pr merge <n> --merge`.
+- Check: `git log origin/integration --oneline -1` is the merge commit; `gh run list --branch integration -L 2` shows `verify` and `task-link` green on it.
+
+#### [ ] Step 5 — Close (architect, then agent)
+- Covers: R3
+- The architect closes VK-1 in Vikunja. The agent runs `node --env-file=.env tools/export-task.mjs VK-1` and fills *Review* and *Metrics*.
+- The close record cannot be pushed straight to `integration` once VK-4's rulesets are on; it goes on the VK-4 branch (VK-4 step 1) as `VK-1: close task record`.
+- Check: the export shows `Vikunja status | done`.
+
+### Tests
+| Test (Class.Method) | Given | Then | Covers |
+|---|---|---|---|
+| None (no code). Checks: `task-link` on the pull request | Title `VK-1: …`, commits all `VK-<n>: …` | Pass | R1 |
+| `task-link` on the edited title | Title without task ID | Fail with the title error | R1 |
+| `verify` on the pull request and on the merge into `integration` | Branch at the pushed head | `VERIFY: PASS` | R2 |
+
+Run: none locally beyond `./verify.ps1` (already PASS 2026-12-17; re-run before step 2 to confirm 4ca86e2 did not break it).
+
+### Definition of done
+- [ ] Every step ticked, every check green
+- [ ] `./verify.ps1` ends with `VERIFY: PASS` on 4ca86e2 (or later), output in *Green evidence*
+- [ ] Module READMEs updated: None
+
+### Execution log
+- 2026-12-18 — revision 1 written. Not verified yet: `./verify.ps1` on 4ca86e2; any GitHub check on a pull request.
+- 2026-12-18 — revision 2: architect kept 4ca86e2 on this branch (Q1) and moved the image versions to a new task (Q2); the agent created VK-15 in Vikunja.
 
 ## Criteria → tests
 
